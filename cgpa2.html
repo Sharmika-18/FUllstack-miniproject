@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI&DS GPA & CGPA Calculator</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(-45deg, #003366, #004080, #00509e, #0066cc);
+      background-size: 400% 400%;
+      animation: gradientShift 15s ease infinite;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .floating-shapes {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      overflow: hidden;
+    }
+
+    .shape {
+      position: absolute;
+      opacity: 0.1;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      animation: float 20s infinite linear;
+    }
+
+    .shape:nth-child(1) {
+      width: 80px;
+      height: 80px;
+      top: 20%;
+      left: 10%;
+      animation-duration: 25s;
+    }
+
+    .shape:nth-child(2) {
+      width: 120px;
+      height: 120px;
+      top: 60%;
+      left: 80%;
+      animation-duration: 30s;
+    }
+
+    .shape:nth-child(3) {
+      width: 60px;
+      height: 60px;
+      top: 80%;
+      left: 20%;
+      animation-duration: 20s;
+    }
+
+    .shape:nth-child(4) {
+      width: 100px;
+      height: 100px;
+      top: 30%;
+      left: 70%;
+      animation-duration: 35s;
+    }
+
+    .shape:nth-child(5) {
+      width: 50px;
+      height: 50px;
+      top: 10%;
+      left: 50%;
+      animation-duration: 15s;
+    }
+
+    @keyframes float {
+      0% {
+        transform: translateY(0) rotate(0deg);
+      }
+      50% {
+        transform: translateY(-20px) rotate(180deg);
+      }
+      100% {
+        transform: translateY(0) rotate(360deg);
+      }
+    }
+
+    header {
+      background: rgba(0, 51, 102, 0.85);
+      color: white;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    header h1 {
+      font-size: 1.8rem;
+      margin: 0;
+      text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 30px auto;
+      background: rgba(255, 255, 255, 0.92);
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    h2 {
+      color: #003366;
+      margin-bottom: 15px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #003366;
+    }
+
+    select, button {
+      padding: 10px 15px;
+      margin: 10px 0;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+      transition: all 0.3s ease;
+    }
+
+    select {
+      background: white;
+      width: 100%;
+      max-width: 300px;
+    }
+
+    button {
+      background: #003366;
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    button:hover {
+      background: #004080;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    th, td {
+      border: 1px solid #ddd;
+      padding: 12px;
+      text-align: center;
+    }
+
+    th {
+      background: #003366;
+      color: white;
+      font-weight: 600;
+    }
+
+    tr:nth-child(even) {
+      background-color: #f8f9fa;
+    }
+
+    tr:hover {
+      background-color: #e9ecef;
+    }
+
+    .result {
+      margin-top: 25px;
+      font-size: 20px;
+      font-weight: bold;
+      color: #003366;
+      text-align: center;
+      padding: 15px;
+      background: rgba(0, 51, 102, 0.1);
+      border-radius: 8px;
+      border-left: 5px solid #003366;
+    }
+
+    .info-box {
+      background: #e7f3ff;
+      border-left: 4px solid #003366;
+      padding: 15px;
+      margin: 20px 0;
+      border-radius: 0 8px 8px 0;
+    }
+
+    .info-box p {
+      margin: 5px 0;
+      color: #003366;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 0.9rem;
+    }
+
+    .semester-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .semester-tab {
+      padding: 10px 15px;
+      background: #e9ecef;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: 500;
+    }
+
+    .semester-tab.active {
+      background: #003366;
+      color: white;
+    }
+
+    .semester-content {
+      display: none;
+    }
+
+    .semester-content.active {
+      display: block;
+    }
+
+    .cgpa-controls {
+      display: flex;
+      gap: 15px;
+      margin: 20px 0;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .cgpa-controls select {
+      max-width: 200px;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        margin: 15px;
+        padding: 15px;
+      }
+      
+      header h1 {
+        font-size: 1.5rem;
+      }
+      
+      table {
+        font-size: 0.9rem;
+      }
+      
+      th, td {
+        padding: 8px;
+      }
+      
+      .cgpa-controls {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      
+      .cgpa-controls select {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="floating-shapes">
+    <div class="shape"></div>
+    <div class="shape"></div>
+    <div class="shape"></div>
+    <div class="shape"></div>
+    <div class="shape"></div>
+  </div>
+
+  <header>
+    <h1>AI&DS Department GPA & CGPA Calculator (2023–2027)</h1>
+  </header>
+  
+  <div class="container">
+    <div class="info-box">
+      <p><strong>Note:</strong> This calculator is for AI&DS Department students (2023-2027 batch)</p>
+      <p>Grade Points: O=10, A+=9, A=8, B+=7, B=6, C=5, U=0</p>
+    </div>
+    
+    <h2>Select Calculation Type</h2>
+    <select id="calcType" onchange="loadOptions()">
+      <option value="">--Choose--</option>
+      <option value="gpa">GPA (Per Semester)</option>
+      <option value="cgpa">CGPA (Upto Semester)</option>
+    </select>
+
+    <div id="semesterSelect"></div>
+    <div id="subjectsTable"></div>
+    <div class="result" id="result"></div>
+  </div>
+
+  <footer>
+    <p>AI&DS Department GPA & CGPA Calculator © 2023</p>
+  </footer>
+
+  <script>
+    const gradePoints = { "O": 10, "A+": 9, "A": 8, "B+": 7, "B": 6, "C": 5, "U": 0 };
+
+    const semesters = {
+      1: [
+        {code:"R21UCS107", name:"Problem Solving in C Programming", credits:3},
+        {code:"R21UEE128", name:"Electrical Engineering Laboratory", credits:1},
+        {code:"R21UEE125", name:"Principles of Electrical Engineering", credits:3},
+        {code:"R21UGT140", name:"Heritage of Tamil", credits:1},
+        {code:"R21UPH103", name:"Physics for Information Science", credits:3},
+        {code:"R21UPH113", name:"Physics Laboratory", credits:1},
+        {code:"R21UMA102", name:"Matrix and Calculus", credits:4},
+        {code:"R21UEN101", name:"English for Technical Communication", credits:2},
+        {code:"R21UCS111", name:"Problem Solving in C Programming Laboratory", credits:1}
+      ],
+      2: [
+        {code:"R21UEN201", name:"Communication Skills for Professionals", credits:1.5},
+        {code:"R21UAD204", name:"Foundations of Data Science", credits:3},
+        {code:"R21UAD205", name:"Digital Logic and Design", credits:3},
+        {code:"R21UCY205", name:"Applied Chemistry for Engineers", credits:3},
+        {code:"R21UGT241", name:"Tamils and Technology", credits:1},
+        {code:"R21UMA210", name:"Differential Equations, Fourier Series and Transforms", credits:4},
+        {code:"R21UAD212", name:"Data Science Using Programming Laboratory", credits:1.5},
+        {code:"R21UCY213", name:"Applied Chemistry Laboratory", credits:1}
+      ],
+      3: [
+        {code:"R21UAD303", name:"OOPS Using Python (Integrated)", credits:4},
+        {code:"R21UCD306", name:"Database System Design", credits:3},
+        {code:"R21UCS305", name:"Computer Organization", credits:3},
+        {code:"R21UIT302", name:"Data Structures", credits:3},
+        {code:"R21UIT304", name:"Principles of Operating Systems", credits:3},
+        {code:"R21UMA328", name:"Discrete Mathematics", credits:4},
+        {code:"R21UCD308", name:"Database System Design Lab", credits:1},
+        {code:"R21UIT307", name:"Data Structures Lab", credits:1}
+      ],
+      4: [
+        {code:"R21UMA426", name:"Probability and Statistical Techniques", credits:4},
+        {code:"R21UAD402", name:"Artificial Intelligence", credits:3},
+        {code:"R21UAD403", name:"Algorithm Analysis", credits:3},
+        {code:"R21UAD404", name:"Data Warehousing and Data Mining", credits:3},
+        {code:"R21UAD405", name:"Internet of Things and Sensors", credits:3},
+        {code:"R21UAD406", name:"Computer Networks and Security", credits:3},
+        {code:"R21UAD407", name:"Data Warehousing & Data Mining Lab", credits:1},
+        {code:"R21UAD408", name:"Artificial Intelligence Lab", credits:1}
+      ],
+      5: [
+        {code:"R21UMA501", name:"Linear Algebra", credits:4},
+        {code:"R21UAD502", name:"Formal Languages and Computation", credits:3},
+        {code:"R21UAD503", name:"Machine Learning Techniques", credits:3},
+        {code:"R21CSV505", name:"Digital Marketing (PE-I)", credits:3},
+        {code:"OpenElective", name:"Open Elective", credits:3},
+        {code:"R21UGS531", name:"Reasoning and Aptitude", credits:1},
+        {code:"R21UGS532", name:"Soft Skills Laboratory", credits:1},
+        {code:"R21UAD507", name:"Creative Thinking and Innovation", credits:1},
+        {code:"R21UAD508", name:"Machine Learning Techniques Laboratory", credits:1},
+        {code:"R21UGM535", name:"Universal and Human Values II", credits:3}
+      ]
+    };
+
+    function loadOptions() {
+      const type = document.getElementById("calcType").value;
+      const semSelectDiv = document.getElementById("semesterSelect");
+      const subjectsDiv = document.getElementById("subjectsTable");
+      const resultDiv = document.getElementById("result");
+      semSelectDiv.innerHTML = "";
+      subjectsDiv.innerHTML = "";
+      resultDiv.innerHTML = "";
+
+      if (type === "gpa") {
+        let select = `<h2>Select Semester</h2>
+                      <select id="semester" onchange="loadSubjects()">
+                        <option value="">--Choose Semester--</option>`;
+        for (let i=1; i<=5; i++) {
+          select += `<option value="${i}">Semester ${i}</option>`;
+        }
+        select += `</select>`;
+        semSelectDiv.innerHTML = select;
+      } else if (type === "cgpa") {
+        let select = `<h2>Select Upto Which Semester</h2>
+                      <div class="cgpa-controls">
+                        <select id="semester" onchange="loadAllSemesters()">
+                          <option value="">--Choose Semester--</option>`;
+        for (let i=1; i<=5; i++) {
+          select += `<option value="${i}">Semester ${i}</option>`;
+        }
+        select += `</select>
+                   <button onclick="calculateCGPA()">Calculate CGPA</button>
+                   </div>`;
+        semSelectDiv.innerHTML = select;
+        loadAllSemesters();
+      }
+    }
+
+    function loadSubjects() {
+      const sem = document.getElementById("semester").value;
+      const subjectsDiv = document.getElementById("subjectsTable");
+      const resultDiv = document.getElementById("result");
+      resultDiv.innerHTML = "";
+      if (!sem) { subjectsDiv.innerHTML=""; return; }
+
+      let table = `<h2>Semester ${sem} Subjects</h2>
+                   <table><tr><th>Code</th><th>Subject</th><th>Credits</th><th>Grade</th></tr>`;
+      semesters[sem].forEach((sub, idx) => {
+        table += `<tr>
+                    <td>${sub.code}</td>
+                    <td>${sub.name}</td>
+                    <td>${sub.credits}</td>
+                    <td>
+                      <select id="grade${idx}">
+                        <option value="">--Grade--</option>
+                        <option value="O">O</option>
+                        <option value="A+">A+</option>
+                        <option value="A">A</option>
+                        <option value="B+">B+</option>
+                        <option value="B">B</option>
+                        <option value="C">C</option>
+                        <option value="U">U</option>
+                      </select>
+                    </td>
+                  </tr>`;
+      });
+      table += `</table><button onclick="calculateGPA(${sem})">Calculate GPA</button>`;
+      subjectsDiv.innerHTML = table;
+    }
+
+    function loadAllSemesters() {
+      const upto = document.getElementById("semester").value;
+      const subjectsDiv = document.getElementById("subjectsTable");
+      const resultDiv = document.getElementById("result");
+      resultDiv.innerHTML = "";
+      
+      if (!upto) { 
+        subjectsDiv.innerHTML = "";
+        return;
+      }
+      
+      let content = `<h2>Enter Grades for All Semesters</h2>
+                     <div class="semester-tabs" id="semesterTabs"></div>`;
+      
+      for (let s=1; s<=upto; s++) {
+        content += `<div class="semester-content ${s===1 ? 'active' : ''}" id="semester${s}">
+                     <h3>Semester ${s} Subjects</h3>
+                     <table><tr><th>Code</th><th>Subject</th><th>Credits</th><th>Grade</th></tr>`;
+        
+        semesters[s].forEach((sub, idx) => {
+          content += `<tr>
+                        <td>${sub.code}</td>
+                        <td>${sub.name}</td>
+                        <td>${sub.credits}</td>
+                        <td>
+                          <select id="cgpa_grade_${s}_${idx}">
+                            <option value="">--Grade--</option>
+                            <option value="O">O</option>
+                            <option value="A+">A+</option>
+                            <option value="A">A</option>
+                            <option value="B+">B+</option>
+                            <option value="B">B</option>
+                            <option value="C">C</option>
+                            <option value="U">U</option>
+                          </select>
+                        </td>
+                      </tr>`;
+        });
+        
+        content += `</table></div>`;
+      }
+      
+      subjectsDiv.innerHTML = content;
+      
+      // Generate tabs
+      let tabsHtml = '';
+      for (let s=1; s<=upto; s++) {
+        tabsHtml += `<div class="semester-tab ${s===1 ? 'active' : ''}" onclick="switchSemesterTab(${s})">Semester ${s}</div>`;
+      }
+      document.getElementById("semesterTabs").innerHTML = tabsHtml;
+    }
+
+    function switchSemesterTab(sem) {
+      // Hide all semester contents
+      const contents = document.querySelectorAll('.semester-content');
+      contents.forEach(content => {
+        content.classList.remove('active');
+      });
+      
+      // Show selected semester content
+      document.getElementById(`semester${sem}`).classList.add('active');
+      
+      // Update active tab
+      const tabs = document.querySelectorAll('.semester-tab');
+      tabs.forEach(tab => {
+        tab.classList.remove('active');
+      });
+      tabs[sem-1].classList.add('active');
+    }
+
+    function calculateGPA(sem) {
+      let totalCredits = 0, weightedSum = 0;
+      semesters[sem].forEach((sub, idx) => {
+        const grade = document.getElementById(`grade${idx}`).value;
+        if (grade) {
+          totalCredits += sub.credits;
+          weightedSum += gradePoints[grade] * sub.credits;
+        }
+      });
+      
+      if (totalCredits === 0) {
+        document.getElementById("result").innerHTML = "Please select at least one grade to calculate GPA";
+        return;
+      }
+      
+      const gpa = (weightedSum / totalCredits).toFixed(2);
+      document.getElementById("result").innerHTML = `Semester ${sem} GPA: <span style="color:#004080; font-size:1.2em;">${gpa}</span>`;
+    }
+
+    function calculateCGPA() {
+      const upto = document.getElementById("semester").value;
+      if (!upto) return;
+      
+      let totalCredits = 0, weightedSum = 0;
+      let allGradesSelected = true;
+      
+      for (let s=1; s<=upto; s++) {
+        semesters[s].forEach((sub, idx) => {
+          const grade = document.getElementById(`cgpa_grade_${s}_${idx}`).value;
+          if (grade) {
+            totalCredits += sub.credits;
+            weightedSum += gradePoints[grade] * sub.credits;
+          } else {
+            allGradesSelected = false;
+          }
+        });
+      }
+      
+      if (totalCredits === 0) {
+        document.getElementById("result").innerHTML = "Please select at least one grade to calculate CGPA";
+        return;
+      }
+      
+      if (!allGradesSelected) {
+        document.getElementById("result").innerHTML = "Some grades were not selected. CGPA calculated with available data.";
+      }
+      
+      const cgpa = (weightedSum / totalCredits).toFixed(2);
+      document.getElementById("result").innerHTML = `CGPA upto Semester ${upto}: <span style="color:#004080; font-size:1.2em;">${cgpa}</span>`;
+    }
+  </script>
+</body>
+</html>
